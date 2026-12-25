@@ -8,9 +8,12 @@ from .calendar import ScheduledEvent
 ChangeType = Literal["added", "updated", "removed"]
 
 
-def _event_key(event: ScheduledEvent) -> tuple[str, str, str]:
-    """Stable fallback identity; schedule time is excluded so rescheduling is detected."""
+def _event_key(event: ScheduledEvent) -> tuple[str, str, str, str]:
+    """Prefer a provider ID; otherwise use a documented name/country/currency fallback."""
+    if event.provider_event_id:
+        return ("provider_id", event.source.casefold(), event.provider_event_id, "")
     return (
+        "fallback",
         event.event_name.strip().casefold(),
         event.country.strip().casefold(),
         event.currency.strip().casefold(),
@@ -92,7 +95,7 @@ def sync_calendar(
 
 def _index_events(
     events: Sequence[ScheduledEvent], snapshot_name: str
-) -> dict[tuple[str, str, str], ScheduledEvent]:
+) -> dict[tuple[str, str, str, str], ScheduledEvent]:
     indexed: dict[tuple[str, str, str], ScheduledEvent] = {}
     for event in events:
         key = _event_key(event)
