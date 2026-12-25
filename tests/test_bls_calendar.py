@@ -39,9 +39,9 @@ def test_fetch_bls_calendar_normalizes_events_and_preserves_provider_id(monkeypa
     assert events[0].event_name == "Consumer Price Index"
     assert events[0].impact == "high"
     assert events[0].provider_event_id == "bls-cpi-2027@example.test"
-    assert events[0].scheduled_at == datetime(
-        2027, 1, 13, 8, 30, tzinfo=timezone.utc
-    ).astimezone(events[0].scheduled_at.tzinfo)
+    assert events[0].scheduled_at.astimezone(timezone.utc) == datetime(
+        2027, 1, 13, 13, 30, tzinfo=timezone.utc
+    )
     assert events[0].source == "bls_ics"
     assert events[1].impact == "unknown"
 
