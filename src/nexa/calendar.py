@@ -1,8 +1,8 @@
-"""Common model for scheduled economic-calendar events."""
+"""Common model and simple helpers for scheduled economic events."""
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import Iterable, Literal
 
 Impact = Literal["low", "medium", "high", "unknown"]
 
@@ -31,3 +31,30 @@ class ScheduledEvent:
             raise ValueError("impact must be low, medium, high, or unknown")
         if not self.source.strip():
             raise ValueError("source cannot be empty")
+
+
+def upcoming_events(
+    events: Iterable[ScheduledEvent], *, now: datetime
+) -> list[ScheduledEvent]:
+    """Return events scheduled at or after now, ordered from soonest to latest."""
+    _validate_now(now)
+    return sorted(
+        (event for event in events if event.scheduled_at >= now),
+        key=lambda event: event.scheduled_at,
+    )
+
+
+def published_events(
+    events: Iterable[ScheduledEvent], *, now: datetime
+) -> list[ScheduledEvent]:
+    """Return events whose scheduled time has passed, oldest first."""
+    _validate_now(now)
+    return sorted(
+        (event for event in events if event.scheduled_at < now),
+        key=lambda event: event.scheduled_at,
+    )
+
+
+def _validate_now(now: datetime) -> None:
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("now must include a timezone")
