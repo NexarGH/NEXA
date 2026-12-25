@@ -17,6 +17,7 @@ class ScheduledEvent:
     scheduled_at: datetime
     impact: Impact = "unknown"
     source: str = "manual_sample"
+    provider_event_id: str | None = None
 
     def __post_init__(self) -> None:
         if not self.event_name.strip():
@@ -31,6 +32,8 @@ class ScheduledEvent:
             raise ValueError("impact must be low, medium, high, or unknown")
         if not self.source.strip():
             raise ValueError("source cannot be empty")
+        if self.provider_event_id is not None and not self.provider_event_id.strip():
+            raise ValueError("provider_event_id cannot be empty when provided")
 
 
 def upcoming_events(
