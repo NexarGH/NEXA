@@ -1,33 +1,27 @@
-# Calendar Sync / Sincronización del calendario
+# BLS Calendar Sync / Sincronización del calendario BLS
 
 ## Español
 
-Calendar Sync compara dos fotografías completas del calendario: la versión que NEXA ya tenía y la versión recién recibida.
+NEXA puede descargar el calendario oficial BLS y compararlo con la instantánea que ya tiene, sin afectar eventos de otras fuentes.
 
-Detecta tres tipos de cambios:
+```python
+from nexa.bls_calendar import sync_bls_calendar
 
-- **added:** un evento aparece en el calendario nuevo.
-- **updated:** un evento existente cambia, por ejemplo, de fecha, hora, impacto o fuente.
-- **removed:** un evento que existía ya no aparece en el calendario nuevo.
+result = sync_bls_calendar(current_events)
+for change in result.changes:
+    print(change.change_type, change.event_name)
 
-La función `sync_calendar(current_events, incoming_events)` devuelve el calendario entrante y una lista de cambios. No descarga datos de Internet, no modifica archivos por sí sola y no programa tareas. Esta primera etapa es deliberadamente local y comprobable.
-
-### Identidad del evento
-
-En esta versión, un evento se identifica por nombre, país y moneda. La fecha/hora no forma parte de la identidad: así, mover el CPI del día 13 al 14 se detecta como una modificación, no como la eliminación de un evento y la creación de otro.
-
-Esta regla es una solución inicial. Si una fuente proporciona identificadores estables, NEXA deberá utilizarlos para distinguir eventos con nombres iguales.
-
-### Probarlo
-
-Los archivos `examples/calendar_sync_before.json` y `examples/calendar_sync_after.json` son ejemplos ficticios. El primero contiene CPI y Retail Sales; el segundo mueve la fecha del CPI, retira Retail Sales y añade FOMC Minutes.
-
-Ejecuta las pruebas del proyecto con:
-
-```bash
-pytest
+updated_calendar = result.events
 ```
+
+La función descarga y valida el feed ICS, compara únicamente los eventos cuya fuente es `bls_ics` y devuelve el calendario combinado. Conserva intactos los eventos de otras fuentes y sustituye solo el bloque BLS.
+
+Los cambios se clasifican como `added`, `updated` y `removed`. La identidad de los eventos BLS usa su UID oficial, por lo que un cambio de fecha no se confunde con un evento nuevo.
+
+**Seguridad ante errores:** si la descarga o el análisis del ICS falla, la función lanza un error y no devuelve una instantánea parcial. El programa que la invoque debe conservar el calendario anterior. Esta función todavía no escribe en disco ni programa sincronizaciones automáticas.
+
+También existe `sync_calendar_source(current_events, incoming_events, source=...)` para sincronizar una fuente con datos ya descargados. El parámetro `source` explícito permite que una instantánea entrante vacía retire solo los eventos de esa fuente.
 
 ## English
 
-Calendar Sync compares an existing complete calendar snapshot with a newly received snapshot. It reports added, updated, and removed events and returns the incoming snapshot. This first implementation is local-only: it does not fetch remote data, write files, or schedule recurring jobs.
+The BLS integration fetches and validates the official ICS feed, compares only BLS-owned events, and merges the result while preserving events from every other provider. Fetch or parsing failures raise an error and do not produce a partial snapshot. Persistence and scheduling are not included yet.
