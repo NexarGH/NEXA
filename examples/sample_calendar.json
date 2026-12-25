@@ -1,0 +1,30 @@
+{
+  "_notice": "DEMONSTRATION DATA ONLY. These are illustrative records, not a verified economic calendar.",
+  "timezone": "UTC",
+  "events": [
+    {
+      "event_name": "US CPI (demo)",
+      "country": "United States",
+      "currency": "USD",
+      "scheduled_at": "2026-12-30T13:30:00+00:00",
+      "impact": "high",
+      "source": "manual_sample"
+    },
+    {
+      "event_name": "US Consumer Confidence (demo)",
+      "country": "United States",
+      "currency": "USD",
+      "scheduled_at": "2026-12-28T15:00:00+00:00",
+      "impact": "medium",
+      "source": "manual_sample"
+    },
+    {
+      "event_name": "US Existing Home Sales (demo)",
+      "country": "United States",
+      "currency": "USD",
+      "scheduled_at": "2026-12-24T15:00:00+00:00",
+      "impact": "medium",
+      "source": "manual_sample"
+    }
+  ]
+}
