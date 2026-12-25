@@ -64,6 +64,7 @@ def load_calendar(path: str | Path) -> list[ScheduledEvent]:
                     scheduled_at=scheduled_at,
                     impact=item.get("impact", "unknown"),
                     source=item.get("source", "unknown"),
+                    provider_event_id=item.get("provider_event_id"),
                 )
             )
         except (AttributeError, TypeError, ValueError) as exc:
